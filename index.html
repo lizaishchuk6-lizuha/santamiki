@@ -26,7 +26,7 @@
 #finalPanel li{padding:7px 10px;margin:5px 0;background:#ffffff12;border-radius:8px;font-size:clamp(12px,1.3vw,17px)}
 #finalClose{padding:10px 22px;background:#343052;color:#fff;border:1px solid #d4c8ff;border-radius:10px;font-size:16px;cursor:pointer}
 #backBtn,#soundBtn{position:absolute;z-index:10;top:2%;padding:.65em .9em;border:2px solid #b9b3e8;border-radius:12px;background:#17152ddd;color:#fff;font-weight:bold;font-size:clamp(10px,1.2vw,18px);cursor:pointer;text-shadow:0 2px #000}
-#backBtn{left:2%}#soundBtn{left:2%;right:auto;top:18%}
+#backBtn{left:2%}#soundBtn{left:1.5%;right:auto;top:auto;bottom:2%;width:clamp(30px,4.2vw,48px);height:clamp(30px,4.2vw,48px);padding:0;display:grid;place-items:center;border:1px solid #b9b3e8;border-radius:10px;background:#17152ddd;font-size:clamp(15px,1.8vw,22px);line-height:1;z-index:12;box-shadow:0 2px 8px #0009}
 #decisionLeft{left:3%;top:74%;width:24%;height:21%}
 #decisionRight{left:28%;top:74%;width:24%;height:21%}
 #toast{position:absolute;z-index:20;left:50%;bottom:3%;transform:translateX(-50%);padding:12px 18px;max-width:90%;text-align:center;background:#17152eee;border:2px solid #d7c7ff;border-radius:12px;color:#fff;font-size:clamp(12px,1.5vw,20px);box-shadow:0 4px 20px #000;display:none}
@@ -50,7 +50,7 @@
 
   <img id="dossierScene" class="scene hidden" alt="Досьє мешканця">
   <button id="backBtn" class="hidden">← НА МАПУ</button>
-  <button id="soundBtn">♫ МУЗИКА: ВИМК.</button>
+  <button id="soundBtn" aria-label="Увімкнути музику" title="Увімкнути музику">🔇</button>
   <button id="deedBtn" class="hidden">СПРАВИ МЕШКАНЦЯ</button>
   <button id="decisionLeft" class="hotspot hidden" aria-label="Залишити подарунок" title="Залишити подарунок"></button>
   <button id="decisionRight" class="hotspot hidden" aria-label="Не залишати подарунок" title="Не залишати подарунок"></button>
@@ -144,7 +144,7 @@ function openPanel(){const r=residents[current];document.getElementById('deedTit
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.getElementById('startHotspot').addEventListener('click',()=>{
   showMap();
-  music.play().then(()=>{document.getElementById('soundBtn').textContent='♫ МУЗИКА: УВІМК.'}).catch(()=>{});
+  music.play().then(()=>{document.getElementById('soundBtn').textContent='🔊';document.getElementById('soundBtn').setAttribute('aria-label','Вимкнути музику');document.getElementById('soundBtn').title='Вимкнути музику'}).catch(()=>{});
 });
 mapBack.onclick=()=>{
   start.classList.remove('hidden');
@@ -153,7 +153,7 @@ mapBack.onclick=()=>{
   document.querySelectorAll('.house').forEach(b=>b.classList.add('hidden'));
 };
 back.onclick=showMap;deedBtn.onclick=openPanel;document.getElementById('closePanel').onclick=()=>panel.classList.add('hidden');
-document.getElementById('soundBtn').onclick=()=>{if(music.paused){music.play().then(()=>document.getElementById('soundBtn').textContent='♫ МУЗИКА: УВІМК.').catch(()=>showToast('Не вдалося запустити музику. Натисни ще раз.'))}else{music.pause();document.getElementById('soundBtn').textContent='♫ МУЗИКА: ВИМК.'}};
+document.getElementById('soundBtn').onclick=()=>{if(music.paused){music.play().then(()=>document.getElementById('soundBtn').textContent='🔊';document.getElementById('soundBtn').setAttribute('aria-label','Вимкнути музику');document.getElementById('soundBtn').title='Вимкнути музику').catch(()=>showToast('Не вдалося запустити музику. Натисни ще раз.'))}else{music.pause();document.getElementById('soundBtn').textContent='🔇';document.getElementById('soundBtn').setAttribute('aria-label','Увімкнути музику');document.getElementById('soundBtn').title='Увімкнути музику'}};
 document.getElementById('decisionLeft').onclick=()=>finishVisit(true);
 document.getElementById('decisionRight').onclick=()=>finishVisit(false);
 document.getElementById('finalClose').onclick=()=>{document.getElementById('finalPanel').classList.add('hidden');showMap()};
