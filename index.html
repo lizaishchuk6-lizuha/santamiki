@@ -17,6 +17,14 @@
 #mapBack{left:1%;top:2%;width:8%;height:13%}
 .house{width:18%;height:25%;transform:translate(-50%,-50%);border-radius:10px}
 .house:hover{background:#ffffff12;outline:2px solid #d7d4ff88}
+.house.completed{cursor:not-allowed;pointer-events:none;background:#8be0c455;border:3px solid #a9ffd0;box-shadow:0 0 18px #7fffc9;opacity:1}
+.house.completed::after{content:"✓ ВІДВІДАНО";position:absolute;inset:auto 2% 5%;padding:5px 2px;background:#102d28ee;border:1px solid #a9ffd0;border-radius:8px;color:#d8ffe9;font:bold clamp(8px,1vw,14px) Georgia,serif;text-align:center;text-shadow:0 1px #000}
+#finalPanel{position:absolute;z-index:40;inset:6% 9%;overflow:auto;padding:clamp(14px,2.5vw,30px);background:#17172af5;border:3px solid #d2b9a1;border-radius:18px;box-shadow:0 0 0 100vmax #000b;color:#fff;text-align:center}
+#finalPanel h2{color:#f4d8b7;margin:0 0 8px;font-size:clamp(20px,3vw,34px)}
+#finalPanel .totals{display:flex;justify-content:center;gap:clamp(12px,4vw,40px);margin:16px 0;font-size:clamp(16px,2vw,24px)}
+#finalPanel ul{list-style:none;padding:0;margin:12px auto;max-width:520px;text-align:left}
+#finalPanel li{padding:7px 10px;margin:5px 0;background:#ffffff12;border-radius:8px;font-size:clamp(12px,1.3vw,17px)}
+#finalClose{padding:10px 22px;background:#343052;color:#fff;border:1px solid #d4c8ff;border-radius:10px;font-size:16px;cursor:pointer}
 #backBtn,#soundBtn{position:absolute;z-index:10;top:2%;padding:.65em .9em;border:2px solid #b9b3e8;border-radius:12px;background:#17152ddd;color:#fff;font-weight:bold;font-size:clamp(10px,1.2vw,18px);cursor:pointer;text-shadow:0 2px #000}
 #backBtn{left:2%}#soundBtn{right:2%}
 #decisionLeft{left:3%;top:74%;width:24%;height:21%}
@@ -46,6 +54,13 @@
   <button id="deedBtn" class="hidden">СПРАВИ МЕШКАНЦЯ</button>
   <button id="decisionLeft" class="hotspot hidden" aria-label="Залишити подарунок" title="Залишити подарунок"></button>
   <button id="decisionRight" class="hotspot hidden" aria-label="Не залишати подарунок" title="Не залишати подарунок"></button>
+  <section id="finalPanel" class="hidden" aria-live="polite">
+    <h2>🎄 ПІДСУМКИ РІЗДВЯНОЇ НОЧІ 🎄</h2>
+    <p>Мікі обійшов усіх мешканців!</p>
+    <div class="totals"><strong>🎁 Подарунків: <span id="giftTotal">0</span></strong><strong>🚫 Без подарунка: <span id="noGiftTotal">0</span></strong></div>
+    <ul id="finalList"></ul>
+    <button id="finalClose">ПОВЕРНУТИСЯ НА МАПУ</button>
+  </section>
   <section id="deedPanel" class="hidden" aria-live="polite">
     <h2 id="deedTitle">Досьє</h2>
     <h3 class="good">✦ Хороші справи</h3><ul id="goodList"></ul>
@@ -69,9 +84,40 @@ const residents = {
 const stage=document.getElementById('stage'), start=document.getElementById('startScene'), map=document.getElementById('mapScene'), dossier=document.getElementById('dossierScene');
 const back=document.getElementById('backBtn'), mapBack=document.getElementById('mapBack'), hint=document.getElementById('mapHint');
 const deedBtn=document.getElementById('deedBtn'), panel=document.getElementById('deedPanel'), toast=document.getElementById('toast'), music=document.getElementById('music');
-let current="", visited=new Set(), toastTimer;
+let current="", visited=new Set(), decisions={}, toastTimer;
+const houseButtons={};
+function updateHouseMarkers(){
+  Object.entries(houseButtons).forEach(([name,b])=>{
+    const done=Object.prototype.hasOwnProperty.call(decisions,name);
+    b.classList.toggle('completed',done);
+    b.setAttribute('aria-label',done?'Вже відвідано: '+name:'Будинок: '+name);
+    b.title=done?name+' — вже відвідано':name;
+  });
+}
+function finishVisit(gift){
+  if(!current || Object.prototype.hasOwnProperty.call(decisions,current)) return;
+  decisions[current]=gift;
+  visited.add(current);
+  document.getElementById('decisionLeft').classList.add('hidden');
+  document.getElementById('decisionRight').classList.add('hidden');
+  showToast(gift?'🎁 Мікі залишає подарунок для '+current+'!':'🎅 Мікі не залишає подарунок для '+current+'.');
+  updateHouseMarkers();
+  if(Object.keys(decisions).length===Object.keys(residents).length){
+    setTimeout(showFinalResults,650);
+  }
+}
+function showFinalResults(){
+  const names=Object.keys(residents);
+  const gifts=names.filter(n=>decisions[n]===true);
+  const noGifts=names.filter(n=>decisions[n]===false);
+  document.getElementById('giftTotal').textContent=gifts.length;
+  document.getElementById('noGiftTotal').textContent=noGifts.length;
+  document.getElementById('finalList').innerHTML=names.map(n=>'<li>'+(decisions[n]?'🎁':'🚫')+' <strong>'+escapeHtml(n)+'</strong> — '+(decisions[n]?'отримав/ла подарунок':'без подарунка')+'</li>').join('');
+  document.getElementById('finalPanel').classList.remove('hidden');
+}
 function showToast(t){toast.textContent=t;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',2600)}
 function showMap(){
+  document.getElementById('finalPanel').classList.add('hidden');
   start.classList.add('hidden');
   document.getElementById('startHotspot').classList.add('hidden');
   dossier.classList.add('hidden');
@@ -83,9 +129,11 @@ function showMap(){
   hideDecisions();
   panel.classList.add('hidden');
   document.querySelectorAll('.house').forEach(b=>b.classList.remove('hidden'));
+  updateHouseMarkers();
 }
 function hideDecisions(){document.getElementById('decisionLeft').classList.add('hidden');document.getElementById('decisionRight').classList.add('hidden')}
 function openResident(name){
+  if(Object.prototype.hasOwnProperty.call(decisions,name)){showToast(name+' уже відвідано!');return;}
   current=name;const r=residents[name];if(!r)return;
   map.classList.add('hidden');mapBack.classList.add('hidden');hint.classList.add('hidden');
   document.querySelectorAll('.house').forEach(b=>b.classList.add('hidden'));
@@ -106,12 +154,14 @@ mapBack.onclick=()=>{
 };
 back.onclick=showMap;deedBtn.onclick=openPanel;document.getElementById('closePanel').onclick=()=>panel.classList.add('hidden');
 document.getElementById('soundBtn').onclick=()=>{if(music.paused){music.play().then(()=>document.getElementById('soundBtn').textContent='♫ МУЗИКА: УВІМК.').catch(()=>showToast('Не вдалося запустити музику. Натисни ще раз.'))}else{music.pause();document.getElementById('soundBtn').textContent='♫ МУЗИКА: ВИМК.'}};
-document.getElementById('decisionLeft').onclick=()=>{visited.add(current);showToast('🎁 Мікі залишає подарунок для '+current+'!')};
-document.getElementById('decisionRight').onclick=()=>{visited.add(current);showToast('🎅 Мікі вирішив не залишати подарунок для '+current+'.')};
+document.getElementById('decisionLeft').onclick=()=>finishVisit(true);
+document.getElementById('decisionRight').onclick=()=>finishVisit(false);
+document.getElementById('finalClose').onclick=()=>{document.getElementById('finalPanel').classList.add('hidden');showMap()};
 const houses=[["Едік",26,18],["Настя",50,18],["Шері",76,18],["Олена",19,47],["Арур",81,48],["Лізуха",19,82],["Мейсі",50,82],["Аляска",78,82]];
 for(const [name,x,y] of houses){
   const b=document.createElement('button');b.className='hotspot house hidden';b.style.left=x+'%';b.style.top=y+'%';
-  b.setAttribute('aria-label','Будинок: '+name);b.title=name;b.onclick=()=>openResident(name);stage.appendChild(b)
+  b.setAttribute('aria-label','Будинок: '+name);b.title=name;b.onclick=()=>openResident(name);stage.appendChild(b);houseButtons[name]=b;
 }
+updateHouseMarkers();
 </script>
 </body></html>
