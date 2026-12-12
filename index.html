@@ -153,7 +153,7 @@ mapBack.onclick=()=>{
   document.querySelectorAll('.house').forEach(b=>b.classList.add('hidden'));
 };
 back.onclick=showMap;deedBtn.onclick=openPanel;document.getElementById('closePanel').onclick=()=>panel.classList.add('hidden');
-document.getElementById('soundBtn').onclick=()=>{if(music.paused){music.play().then(()=>document.getElementById('soundBtn').textContent='🎶';document.getElementById('soundBtn').setAttribute('aria-label','Вимкнути музику');document.getElementById('soundBtn').title='Вимкнути музику').catch(()=>showToast('Не вдалося запустити музику. Натисни ще раз.'))}else{music.pause();document.getElementById('soundBtn').textContent='🎶';document.getElementById('soundBtn').setAttribute('aria-label','Увімкнути музику');document.getElementById('soundBtn').title='Увімкнути музику'}};
+document.getElementById('soundBtn').onclick=()=>{if(music.paused){music.play().then(()=>{document.getElementById('soundBtn').textContent='🎶';document.getElementById('soundBtn').setAttribute('aria-label','Вимкнути музику');document.getElementById('soundBtn').title='Вимкнути музику'}).catch(()=>showToast('Не вдалося запустити музику. Натисни ще раз.'))}else{music.pause();document.getElementById('soundBtn').textContent='🎶';document.getElementById('soundBtn').setAttribute('aria-label','Увімкнути музику');document.getElementById('soundBtn').title='Увімкнути музику'}};
 document.getElementById('decisionLeft').onclick=()=>finishVisit(true);
 document.getElementById('decisionRight').onclick=()=>finishVisit(false);
 document.getElementById('finalClose').onclick=()=>{document.getElementById('finalPanel').classList.add('hidden');showMap()};
