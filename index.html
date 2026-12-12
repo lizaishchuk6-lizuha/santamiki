@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>МІКІ: РІЗДВЯНА НІЧ</title>
+<style>
+*{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090b1b;color:#fff;font-family:Georgia,serif}
+#game{width:100vw;height:100vh;display:grid;place-items:center;background:radial-gradient(#252447,#080916)}
+#stage{position:relative;width:min(100vw,177.7778vh);height:min(100vh,56.25vw);overflow:hidden;background:#101329;box-shadow:0 0 40px #000}
+.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:auto}
+.hidden{display:none!important}
+.hotspot{position:absolute;border:0;background:transparent;cursor:pointer;z-index:5}
+.hotspot:focus-visible{outline:3px solid #fff; background:#ffffff22}
+#startHotspot{left:28%;top:62%;width:44%;height:20%}
+#mapBack{left:1%;top:2%;width:8%;height:13%}
+.house{width:18%;height:25%;transform:translate(-50%,-50%);border-radius:10px}
+.house:hover{background:#ffffff12;outline:2px solid #d7d4ff88}
+#backBtn,#soundBtn{position:absolute;z-index:10;top:2%;padding:.65em .9em;border:2px solid #b9b3e8;border-radius:12px;background:#17152ddd;color:#fff;font-weight:bold;font-size:clamp(10px,1.2vw,18px);cursor:pointer;text-shadow:0 2px #000}
+#backBtn{left:2%}#soundBtn{right:2%}
+#decisionLeft{left:3%;top:74%;width:24%;height:21%}
+#decisionRight{left:28%;top:74%;width:24%;height:21%}
+#toast{position:absolute;z-index:20;left:50%;bottom:3%;transform:translateX(-50%);padding:12px 18px;max-width:90%;text-align:center;background:#17152eee;border:2px solid #d7c7ff;border-radius:12px;color:#fff;font-size:clamp(12px,1.5vw,20px);box-shadow:0 4px 20px #000;display:none}
+#deedBtn{position:absolute;z-index:9;right:2%;top:2%;padding:.65em .9em;border:2px solid #b9b3e8;border-radius:12px;background:#17152ddd;color:#fff;font-size:clamp(10px,1.1vw,16px);cursor:pointer}
+#deedPanel{position:absolute;z-index:30;inset:8% 12%;overflow:auto;padding:22px;background:#17172af2;border:3px solid #d2b9a1;border-radius:18px;box-shadow:0 0 0 100vmax #0009;color:#fff}
+#deedPanel h2{text-align:center;margin:0 0 16px;color:#f4d8b7}
+#deedPanel h3{margin:12px 0 6px}#deedPanel .good{color:#7fe0a5}#deedPanel .bad{color:#ff8294}
+#deedPanel li{margin:7px 0;font-size:clamp(13px,1.3vw,18px)}
+#closePanel{display:block;margin:18px auto 0;padding:10px 20px;background:#343052;color:#fff;border:1px solid #d4c8ff;border-radius:10px;font-size:16px}
+#mapHint{position:absolute;z-index:4;left:50%;bottom:2%;transform:translateX(-50%);padding:7px 12px;background:#11152acc;border:1px solid #a9a8db;border-radius:10px;font-size:clamp(10px,1vw,15px);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="game"><main id="stage">
+  <img id="startScene" class="scene" src="заставка гри.GIF" alt="Зимова заставка">
+  <button id="startHotspot" class="hotspot" aria-label="Почати гру" title="Почати гру"></button>
+
+  <img id="mapScene" class="scene hidden" src="будинки .WEBP" alt="Мапа різдвяного селища">
+  <button id="mapBack" class="hotspot hidden" aria-label="Назад до заставки"></button>
+  <div id="mapHint" class="hidden">Обери будь-який будиночок — порядок вільний!</div>
+
+  <img id="dossierScene" class="scene hidden" alt="Досьє мешканця">
+  <button id="backBtn" class="hidden">← НА МАПУ</button>
+  <button id="soundBtn">♫ МУЗИКА: ВИМК.</button>
+  <button id="deedBtn" class="hidden">СПРАВИ МЕШКАНЦЯ</button>
+  <button id="decisionLeft" class="hotspot hidden" aria-label="Залишити подарунок" title="Залишити подарунок"></button>
+  <button id="decisionRight" class="hotspot hidden" aria-label="Не залишати подарунок" title="Не залишати подарунок"></button>
+  <section id="deedPanel" class="hidden" aria-live="polite">
+    <h2 id="deedTitle">Досьє</h2>
+    <h3 class="good">✦ Хороші справи</h3><ul id="goodList"></ul>
+    <h3 class="bad">✦ Погані справи</h3><ul id="badList"></ul>
+    <button id="closePanel">ПОВЕРНУТИСЯ</button>
+  </section>
+  <div id="toast"></div>
+  <audio id="music" src="пісня на фон.mp3" loop preload="auto"></audio>
+</main></div>
+<script>
+const residents = {
+  "Едік": {image:"едік.PNG", good:["Переміг бабусю","Через дорогу","Купив мені піцу","Допоміг другу"], bad:["Не прийшов на репетицію","Загубив бас","З'їв підставку Мікі","Не поділився"]},
+  "Настя": {image:"настя.PNG", good:["Вітала Мікі з днем народження","Їла шуші з Мікі","Організувала тур"], bad:["Поставила Мікі підніжку","Розлила пиво","Не відповіла на важливе повідомлення"]},
+  "Шері": {image:"шері.PNG", good:["Подарувала Мікі улюблену річ","Працювала в цілунічну","Поливала кактуси"], bad:["Мовчала","Бісила","Не ходила в школу"]},
+  "Олена": {image:"олена.PNG", good:["Зробила комусь комплімент","Задонатила на благодійний збір","Зробила гарний подарунок"], bad:["Залишила повідомлення прочитаним на 3 робочі дні","Запізнилася, хоча обіцяла прийти вчасно","Не їла шуші"]},
+  "Арур": {image:"арур.PNG", good:["Подарував слухняним дітям басуху","Завжди веселий","Приходив на репи","Обіцяв обід"], bad:["Був вредний","Не слухав Мікі","Не їв шушу"]},
+  "Лізуха": {image:"лізуха.PNG", good:["Подарувала Мікі носки","Гадала кота","Літала Мікіфе"], bad:["Не спала після 21:00","Не зняла відео","Натягла свій фейс на мем"]},
+  "Мейсі": {image:"мейсі.PNG", good:["Їла мамині сушуки","Співала гарну пісню","Написала Мікі на 14 сторінок"], bad:["Сумувала під плейлист","Накрутила звинувачення","Нарвалася в підлітків"]},
+  "Аляска": {image:"аляска.PNG", good:["Створила фан-клуб","Любить Діфі","Намалювала обкладинку"], bad:["Пила енергетики","Матюкалася","Грала на басу"]}
+};
+const stage=document.getElementById('stage'), start=document.getElementById('startScene'), map=document.getElementById('mapScene'), dossier=document.getElementById('dossierScene');
+const back=document.getElementById('backBtn'), mapBack=document.getElementById('mapBack'), hint=document.getElementById('mapHint');
+const deedBtn=document.getElementById('deedBtn'), panel=document.getElementById('deedPanel'), toast=document.getElementById('toast'), music=document.getElementById('music');
+let current="", visited=new Set(), toastTimer;
+function showToast(t){toast.textContent=t;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',2600)}
+function showMap(){start.classList.add('hidden');document.getElementById('startHotspot').classList.add('hidden');dossier.classList.add('hidden');map.classList.remove('hidden');mapBack.classList.remove('hidden');hint.classList.remove('hidden');back.classList.add('hidden');deedBtn.classList.add('hidden');hideDecisions();panel.classList.add('hidden')}
+function hideDecisions(){document.getElementById('decisionLeft').classList.add('hidden');document.getElementById('decisionRight').classList.add('hidden')}
+function openResident(name){current=name;const r=residents[name];if(!r)return;map.classList.add('hidden');mapBack.classList.add('hidden');hint.classList.add('hidden');dossier.src=r.image;dossier.classList.remove('hidden');back.classList.remove('hidden');deedBtn.classList.remove('hidden');document.getElementById('decisionLeft').classList.remove('hidden');document.getElementById('decisionRight').classList.remove('hidden');}
+function openPanel(){const r=residents[current];document.getElementById('deedTitle').textContent='ДОСЬЄ: '+current.toUpperCase();document.getElementById('goodList').innerHTML=r.good.map(x=>'<li>'+escapeHtml(x)+'</li>').join('');document.getElementById('badList').innerHTML=r.bad.map(x=>'<li>'+escapeHtml(x)+'</li>').join('');panel.classList.remove('hidden')}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('startHotspot').onclick=()=>{showMap();music.play().then(()=>{document.getElementById('soundBtn').textContent='♫ МУЗИКА: УВІМК.'}).catch(()=>{})};
+mapBack.onclick=()=>{start.classList.remove('hidden');document.getElementById('startHotspot').classList.remove('hidden');map.classList.add('hidden');mapBack.classList.add('hidden');hint.classList.add('hidden')};
+back.onclick=showMap; deedBtn.onclick=openPanel; document.getElementById('closePanel').onclick=()=>panel.classList.add('hidden');
+document.getElementById('soundBtn').onclick=()=>{if(music.paused){music.play().then(()=>document.getElementById('soundBtn').textContent='♫ МУЗИКА: УВІМК.').catch(()=>showToast('Не вдалося запустити музику. Натисни ще раз.'))}else{music.pause();document.getElementById('soundBtn').textContent='♫ МУЗИКА: ВИМК.'}};
+document.getElementById('decisionLeft').onclick=()=>{visited.add(current);showToast('🎁 Мікі залишає подарунок для '+current+'!');};
+document.getElementById('decisionRight').onclick=()=>{visited.add(current);showToast('🎅 Мікі вирішив не залишати подарунок для '+current+'.');};
+const houses=[
+ ["Едік",26,18],["Настя",50,18],["Шері",76,18],
+ ["Олена",19,47],["Арур",81,48],
+ ["Лізуха",19,82],["Мейсі",50,82],["Аляска",78,82]
+];
+for(const [name,x,y] of houses){const b=document.createElement('button');b.className='hotspot house hidden';b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label','Будинок: '+name);b.title=name;b.onclick=()=>openResident(name);stage.appendChild(b)}
+</script>
+</body></html>
