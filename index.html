@@ -115,6 +115,14 @@ function showFinalResults(){
   document.getElementById('finalPanel').classList.remove('hidden');
 }
 function showToast(t){toast.textContent=t;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',2600)}
+// Завантажуємо портрети мешканців у фоні, поки гравець обирає будиночок.
+const residentImageCache={};
+function preloadResidentImages(){
+  Object.values(residents).forEach(r=>{
+    if(residentImageCache[r.image]) return;
+    const img=new Image();img.decoding='async';img.src=r.image;residentImageCache[r.image]=img;
+  });
+}
 function showMap(){
   document.getElementById('finalPanel').classList.add('hidden');
   start.classList.add('hidden');
@@ -142,6 +150,7 @@ function openPanel(){const r=residents[current];document.getElementById('deedTit
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.getElementById('startHotspot').addEventListener('click',()=>{
   showMap();
+  preloadResidentImages();
   music.play().then(()=>{document.getElementById('soundBtn').textContent='🎶';document.getElementById('soundBtn').setAttribute('aria-label','Вимкнути музику');document.getElementById('soundBtn').title='Вимкнути музику'}).catch(()=>{});
 });
 mapBack.onclick=()=>{
