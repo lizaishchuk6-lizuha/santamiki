@@ -51,7 +51,6 @@
   <img id="dossierScene" class="scene hidden" alt="Досьє мешканця">
   <button id="backBtn" class="hidden">← НА МАПУ</button>
   <button id="soundBtn" aria-label="Увімкнути музику" title="Увімкнути музику">🎶</button>
-  <button id="deedBtn" class="hidden">СПРАВИ МЕШКАНЦЯ</button>
   <button id="decisionLeft" class="hotspot hidden" aria-label="Залишити подарунок" title="Залишити подарунок"></button>
   <button id="decisionRight" class="hotspot hidden" aria-label="Не залишати подарунок" title="Не залишати подарунок"></button>
   <section id="finalPanel" class="hidden" aria-live="polite">
@@ -83,7 +82,7 @@ const residents = {
 };
 const stage=document.getElementById('stage'), start=document.getElementById('startScene'), map=document.getElementById('mapScene'), dossier=document.getElementById('dossierScene');
 const back=document.getElementById('backBtn'), mapBack=document.getElementById('mapBack'), hint=document.getElementById('mapHint');
-const deedBtn=document.getElementById('deedBtn'), panel=document.getElementById('deedPanel'), toast=document.getElementById('toast'), music=document.getElementById('music');
+const panel=document.getElementById('deedPanel'), toast=document.getElementById('toast'), music=document.getElementById('music');
 let current="", visited=new Set(), decisions={}, toastTimer;
 const houseButtons={};
 function updateHouseMarkers(){
@@ -125,7 +124,6 @@ function showMap(){
   mapBack.classList.remove('hidden');
   hint.classList.remove('hidden');
   back.classList.add('hidden');
-  deedBtn.classList.add('hidden');
   hideDecisions();
   panel.classList.add('hidden');
   document.querySelectorAll('.house').forEach(b=>b.classList.remove('hidden'));
@@ -137,7 +135,7 @@ function openResident(name){
   current=name;const r=residents[name];if(!r)return;
   map.classList.add('hidden');mapBack.classList.add('hidden');hint.classList.add('hidden');
   document.querySelectorAll('.house').forEach(b=>b.classList.add('hidden'));
-  dossier.src=r.image;dossier.classList.remove('hidden');back.classList.remove('hidden');deedBtn.classList.remove('hidden');
+  dossier.src=r.image;dossier.classList.remove('hidden');back.classList.remove('hidden');
   document.getElementById('decisionLeft').classList.remove('hidden');document.getElementById('decisionRight').classList.remove('hidden');
 }
 function openPanel(){const r=residents[current];document.getElementById('deedTitle').textContent='ДОСЬЄ: '+current.toUpperCase();document.getElementById('goodList').innerHTML=r.good.map(x=>'<li>'+escapeHtml(x)+'</li>').join('');document.getElementById('badList').innerHTML=r.bad.map(x=>'<li>'+escapeHtml(x)+'</li>').join('');panel.classList.remove('hidden')}
@@ -152,7 +150,7 @@ mapBack.onclick=()=>{
   map.classList.add('hidden');mapBack.classList.add('hidden');hint.classList.add('hidden');
   document.querySelectorAll('.house').forEach(b=>b.classList.add('hidden'));
 };
-back.onclick=showMap;deedBtn.onclick=openPanel;document.getElementById('closePanel').onclick=()=>panel.classList.add('hidden');
+back.onclick=showMap;document.getElementById('closePanel').onclick=()=>panel.classList.add('hidden');
 document.getElementById('soundBtn').onclick=()=>{if(music.paused){music.play().then(()=>{document.getElementById('soundBtn').textContent='🎶';document.getElementById('soundBtn').setAttribute('aria-label','Вимкнути музику');document.getElementById('soundBtn').title='Вимкнути музику'}).catch(()=>showToast('Не вдалося запустити музику. Натисни ще раз.'))}else{music.pause();document.getElementById('soundBtn').textContent='🎶';document.getElementById('soundBtn').setAttribute('aria-label','Увімкнути музику');document.getElementById('soundBtn').title='Увімкнути музику'}};
 document.getElementById('decisionLeft').onclick=()=>finishVisit(true);
 document.getElementById('decisionRight').onclick=()=>finishVisit(false);
